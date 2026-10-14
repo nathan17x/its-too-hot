@@ -9,6 +9,7 @@ services:
       - ./prometheus/config:/etc/prometheus
       - ./prometheus/data:/prometheus
     restart: unless-stopped
+
   # alloy:
   #   hostname: alloy
   #   container_name: alloy
@@ -37,6 +38,8 @@ services:
       - ./alloy/config/config.alloy:/etc/alloy/config.alloy
       - /var/run/docker.sock:/var/run/docker.sock
     command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    restart: unless-stopped
+
   loki:
     hostname: loki
     container_name: loki
@@ -47,6 +50,8 @@ services:
       - ./loki/config/loki-config.yaml:/etc/loki/local-config.yaml
       - ./loki/data:/tmp/loki
     command: -config.file=/etc/loki/local-config.yaml
+    restart: unless-stopped
+
   grafana:
     hostname: grafana
     container_name: grafana
@@ -59,6 +64,7 @@ services:
       - ./grafana/config:/usr/share/grafana-config
       - ./grafana/data:/var/lib/grafana
     restart: unless-stopped
+
   snmp-exporter:
     hostname: snmp-exporter
     container_name: snmp-exporter
@@ -70,6 +76,7 @@ services:
       - ./snmp-exporter/config:/etc/snmp-exporter
     command: --config.file=/etc/snmp-exporter/snmp.yml
     restart: unless-stopped
+
   carel-exporter:
     hostname: carel-exporter
     container_name: carel-exporter
@@ -78,6 +85,7 @@ services:
     ports:
       - 9902:9000
     restart: unless-stopped
+
   cobalt-exporter:
     hostname: cobalt-exporter
     container_name: cobalt-exporter
@@ -86,6 +94,7 @@ services:
     ports:
       - 9903:9000
     restart: unless-stopped
+
   gnmic:
     hostname: gnmic
     container_name: gnmic
@@ -96,5 +105,33 @@ services:
     ports:
       - 9904:9000
     restart: unless-stopped
-  
+
+  influxdb:
+    image: influxdb:1.8
+    ports:
+      - '8086:8086'
+    volumes:
+      - ./influxdb/:/var/lib/influxdb
+    environment:
+      - INFLUXDB_DB=database
+      - INFLUXDB_ADMIN_USER=user
+      - INFLUXDB_ADMIN_PASSWORD=password
+    restart: unless-stopped
+
+  vtelemetry:
+    image: arkonatechnologies/vtelemetry2
+    depends_on:
+      - influxdb
+    environment:
+      - MACHINES=x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x,x.x.x.x
+      - BLACKLIST=.*
+      - WHITELIST=system.temperature
+      - INFLUX_API=1
+      - DB_HOST=influxdb
+      - DB_USER=user
+      - DB_PASSWORD=password
+      - DB_NAME=database
+      - DB_PORT=8086
+      - VERBOSITY=1
+    restart: unless-stopped  
 
