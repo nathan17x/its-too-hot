@@ -45,7 +45,15 @@ scrape_configs:
         job_type: cobalt
         truck: CENTENNIAL_A
 
-
-
-
-
+- job_name: calrec-exporter
+  metrics_path: '/metrics'
+  params:
+    primary_connect: ['x.x.x.x']
+    primary_assist: ['x.x.x.x']
+    secondary_connect: ['x.x.x.x']
+    secondary_assist: ['x.x.x.x']
+  static_configs:
+    - targets: [calrec-exporter:9000]
+      labels:
+        instance: calrec
+        truck: CENTENNIAL_A

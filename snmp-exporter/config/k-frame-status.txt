@@ -1,0 +1,34 @@
+vsmModStateUnknown(1) - The module is in an unknown state.
+
+vsmModRunning(2) - The module is running Ok.
+
+vsmModFailed(3) - An error occured on the module and the
+module is not functioning.
+
+vsmModRemoved(4) - The previously installed hot-swappable
+module has been	removed.
+
+vsmModInserted(5) - The module has been hot inserted into 
+the slot.
+
+vsmModOverTemperature(6) - The module is experiencing excess
+temperature.
+
+vsmModPowerFault(7) - The module is not receiving power.
+
+vsmModOutOfService(8) - The module is installed by is not
+in service.
+
+vsmModCommError(9) - The system is unable to communicate 
+with the module.
+
+vsmModPostFault(10) - Power-On Self Test diagnostics have 
+failed on the module and the module is unusable.
+
+vsmModBatteryFault(11) - An error was sensed on one, or more
+battries monitored on the module.
+
+vsmModSignalFault(12) - An error was sensed on one, or more
+signals handled by the module, or the module has an
+error processing one or more signals."
+
