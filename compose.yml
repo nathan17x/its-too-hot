@@ -95,6 +95,15 @@ services:
       - 9903:9000
     restart: unless-stopped
 
+  calrec-exporter:
+    hostname: calrec-exporter
+    container_name: calrec-exporter
+    build:
+      context: './calrec'
+    ports:
+      - 9905:9000
+    restart: unless-stopped
+
   gnmic:
     hostname: gnmic
     container_name: gnmic
