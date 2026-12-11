@@ -1,11 +1,12 @@
 # secrets
-config/
+**/config/*
+!**/config/*.template.*
 test.py
 compose.yml
 .env
 
 # allow snmp config
-!snmp-exporter/config/
+!snmp-exporter/config/*
 
 # data
 data/

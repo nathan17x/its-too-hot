@@ -22,15 +22,12 @@ cp compose.template.yml compose.yml
 ## Prometheus + Grafana
 This is the base. Every other component scrapes into Prometheus and shows up in Grafana.
 
-1. Copy the configs
+1. Copy the configs. Every template sits right next to where its real config goes, and the real ones are gitignored
 ```bash
-mkdir -p prometheus/config grafana/config
+cp prometheus/config/prometheus.template.yml prometheus/config/prometheus.yml
 ```
 ```bash
-cp prometheus/config.template/prometheus.yml prometheus/config/prometheus.yml
-```
-```bash
-cp grafana/config-template/template.ini grafana/config/custom.ini
+cp grafana/config/custom.template.ini grafana/config/custom.ini
 ```
 
 2. The template has example jobs for every exporter. Open `prometheus/config/prometheus.yml` and delete the ones you aren't running yet, or they'll just sit there DOWN.
@@ -63,49 +60,24 @@ docker compose restart prometheus
 ```
 
 ## Loki + Alloy
-Logs. Alloy picks up container logs from the Docker socket and listens for syslog on UDP 9987, then ships it all to Loki. Neither config is in the repo so you make them here.
+Logs. Alloy picks up container logs from the Docker socket and listens for syslog on UDP 9987, then ships it all to Loki.
 
-1. Grab Loki's default single-node config
+1. Copy the Alloy config
 ```bash
-mkdir -p loki/config loki/data alloy/config
-```
-```bash
-curl -o loki/config/loki-config.yaml https://raw.githubusercontent.com/grafana/loki/main/cmd/loki/loki-local-config.yaml
+cp alloy/config/config.template.alloy alloy/config/config.alloy
 ```
 
-2. On Linux, Loki runs as uid 10001
+2. Grab Loki's default single-node config. There's no template for this one in the repo, the stock config works fine
+```bash
+curl --create-dirs -o loki/config/loki-config.yaml https://raw.githubusercontent.com/grafana/loki/main/cmd/loki/loki-local-config.yaml
+```
+
+3. On Linux, Loki runs as uid 10001. Skip this on Mac
+```bash
+mkdir -p loki/data
+```
 ```bash
 sudo chown -R 10001:10001 loki/data
-```
-
-3. Write a basic Alloy config
-```bash
-cat > alloy/config/config.alloy <<'EOF'
-discovery.docker "containers" {
-  host = "unix:///var/run/docker.sock"
-}
-
-loki.source.docker "containers" {
-  host       = "unix:///var/run/docker.sock"
-  targets    = discovery.docker.containers.targets
-  forward_to = [loki.write.local.receiver]
-}
-
-loki.source.syslog "network" {
-  listener {
-    address  = "0.0.0.0:9987"
-    protocol = "udp"
-    labels   = { job = "syslog" }
-  }
-  forward_to = [loki.write.local.receiver]
-}
-
-loki.write "local" {
-  endpoint {
-    url = "http://loki:3100/loki/api/v1/push"
-  }
-}
-EOF
 ```
 
 4. Start them
@@ -229,10 +201,7 @@ Streaming interface stats off the Arista switches over gNMI. Make sure gNMI is t
 
 1. Copy the config
 ```bash
-mkdir -p gnmic/config
-```
-```bash
-cp gnmic/config-template/old.gnmic.yml gnmic/config/gnmic.yml
+cp gnmic/config/gnmic.template.yml gnmic/config/gnmic.yml
 ```
 
 2. Open `gnmic/config/gnmic.yml` and put your switch addresses, ports and creds under `targets`.
