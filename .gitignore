@@ -1,6 +1,8 @@
 # secrets
 config/
 test.py
+compose.yml
+.env
 
 # allow snmp config
 !snmp-exporter/config/
